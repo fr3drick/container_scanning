@@ -1,0 +1,8 @@
+# Accepted findings for "make gate-config". Every entry needs a reason.
+misconfigurations:
+  - id: AWS-0040
+    statement: The EKS API is public so a laptop can reach it, but api_allowed_cidrs is required and rejects /0.
+  - id: AWS-0104
+    statement: Nodes need outbound internet, through NAT, to pull images and vulnerability databases.
+  - id: AWS-0039
+    statement: EKS encrypts API data with an AWS-owned key by default. A customer managed key adds cost and outlives destroy.

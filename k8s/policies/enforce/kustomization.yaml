@@ -1,0 +1,18 @@
+# Block violations in namespaces labelled scanlab.dev/policy=enforce.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+nameSuffix: -enforce
+resources:
+  - ../base
+patches:
+  - target:
+      kind: ValidatingPolicy
+    patch: |-
+      - op: replace
+        path: /spec/validationActions
+        value: [Deny]
+      - op: add
+        path: /spec/matchConstraints/namespaceSelector
+        value:
+          matchLabels:
+            scanlab.dev/policy: enforce

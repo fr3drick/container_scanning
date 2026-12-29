@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  # ECR tags are immutable, so a cached image is always the right one.
+  - target:
+      kind: Deployment
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+  # AWS has two nodes: run the hardened app on both.
+  - target:
+      kind: Deployment
+      name: hardened-app
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2

@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars and edit. Find your address with:
+#   curl https://checkip.amazonaws.com
+api_allowed_cidrs = ["203.0.113.7/32"]
+
+region = "eu-west-1"
+
+# Account-wide setting with extra cost. Read terraform/modules/ecr/variables.tf first.
+# enable_enhanced_scanning = true

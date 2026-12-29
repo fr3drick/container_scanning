@@ -1,0 +1,12 @@
+# DELIBERATELY OUTDATED. These versions have known CVEs so scanners have
+# something to find. Do not copy them, and do not let a bot "fix" them.
+Flask==1.0.2
+Werkzeug==0.15.6
+Jinja2==2.10
+MarkupSafe==1.1.1
+itsdangerous==1.1.0
+click==7.0
+gunicorn==19.9.0
+# Never imported by app.py: scanners report what is installed, not what is used.
+requests==2.19.1
+urllib3==1.23

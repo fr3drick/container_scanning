@@ -1,0 +1,24 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-secure-context
+spec:
+  validationActions: [Audit]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - message: Containers must set runAsNonRoot to true, on the pod or on every container.
+      expression: >-
+        (object.spec.containers + object.spec.?initContainers.orValue([])).all(c,
+          c.?securityContext.?runAsNonRoot.orValue(
+            object.spec.?securityContext.?runAsNonRoot.orValue(false)))
+    - message: Containers must block privilege escalation, drop ALL capabilities and use a read-only root filesystem.
+      expression: >-
+        (object.spec.containers + object.spec.?initContainers.orValue([])).all(c,
+          c.?securityContext.?allowPrivilegeEscalation.orValue(true) == false &&
+          c.?securityContext.?readOnlyRootFilesystem.orValue(false) &&
+          c.?securityContext.?capabilities.?drop.orValue([]).exists(d, d == 'ALL'))

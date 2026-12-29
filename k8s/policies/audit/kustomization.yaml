@@ -1,0 +1,18 @@
+# Report violations in namespaces labelled scanlab.dev/policy=audit.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+nameSuffix: -audit
+resources:
+  - ../base
+patches:
+  - target:
+      kind: ValidatingPolicy
+    patch: |-
+      - op: replace
+        path: /spec/validationActions
+        value: [Audit]
+      - op: add
+        path: /spec/matchConstraints/namespaceSelector
+        value:
+          matchLabels:
+            scanlab.dev/policy: audit

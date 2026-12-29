@@ -1,0 +1,17 @@
+# expect: allow
+apiVersion: v1
+kind: Pod
+metadata:
+  name: compliant-pod
+  namespace: scanlab-enforced
+spec:
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: IMAGE_REGISTRY/scanlab/hardened-app:IMAGE_TAG
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]

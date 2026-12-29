@@ -1,0 +1,17 @@
+# expect: require-secure-context-enforce
+apiVersion: v1
+kind: Pod
+metadata:
+  name: runs-as-root
+  namespace: scanlab-enforced
+spec:
+  securityContext:
+    runAsNonRoot: false
+  containers:
+    - name: app
+      image: IMAGE_REGISTRY/scanlab/hardened-app:IMAGE_TAG
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]

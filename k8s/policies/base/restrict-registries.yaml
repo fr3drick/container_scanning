@@ -1,0 +1,18 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: restrict-registries
+spec:
+  validationActions: [Audit]
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    # IMAGE_REGISTRY is filled in by scripts/deploy.sh.
+    - message: Images must come from the lab registry, where they are scanned.
+      expression: >-
+        (object.spec.containers + object.spec.?initContainers.orValue([])).all(c,
+          c.image.startsWith('IMAGE_REGISTRY/scanlab/'))

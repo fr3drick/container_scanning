@@ -1,0 +1,17 @@
+# expect: disallow-latest-tag-enforce
+apiVersion: v1
+kind: Pod
+metadata:
+  name: missing-tag
+  namespace: scanlab-enforced
+spec:
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: IMAGE_REGISTRY/scanlab/hardened-app
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]

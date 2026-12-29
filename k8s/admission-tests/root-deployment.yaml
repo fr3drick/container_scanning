@@ -1,0 +1,20 @@
+# expect: require-secure-context-enforce
+# Kyverno extends pod policies to controllers, so the Deployment itself is
+# rejected rather than failing later when it creates pods.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: root-deployment
+  namespace: scanlab-enforced
+spec:
+  selector:
+    matchLabels:
+      app: root-deployment
+  template:
+    metadata:
+      labels:
+        app: root-deployment
+    spec:
+      containers:
+        - name: app
+          image: IMAGE_REGISTRY/scanlab/vulnerable-app:IMAGE_TAG

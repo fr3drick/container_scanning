@@ -1,0 +1,17 @@
+# expect: restrict-registries-enforce
+apiVersion: v1
+kind: Pod
+metadata:
+  name: outside-registry
+  namespace: scanlab-enforced
+spec:
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: docker.io/library/nginx:1.29.0
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]

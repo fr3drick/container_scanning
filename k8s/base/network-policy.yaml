@@ -1,0 +1,15 @@
+# Isolates the lab: pods cannot start any outbound connection, and only pods in
+# this namespace can reach the apps. "kubectl port-forward" still works.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: isolate-lab
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: {}
+      ports:
+        - port: 8080
+  egress: []

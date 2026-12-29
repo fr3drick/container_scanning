@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hardened-app
+  labels:
+    app.kubernetes.io/name: hardened-app
+spec:
+  replicas: 1
+  revisionHistoryLimit: 1 # old revisions clutter the scan reports
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hardened-app
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: hardened-app
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: IMAGE_REGISTRY/scanlab/hardened-app:IMAGE_TAG
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hardened-app
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: hardened-app
+  ports:
+    - port: 80
+      targetPort: 8080
